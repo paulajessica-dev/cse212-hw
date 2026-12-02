@@ -15,7 +15,11 @@ public static class Recursion
     public static int SumSquaresRecursive(int n)
     {
         // TODO Start Problem 1
-        return 0;
+        if (n <= 0) // Base case: if n is less than or equal to 0, return 0
+            return 0;
+        if (n == 1) // Base case: if n is 1, return 1
+            return 1;
+        return n * n + SumSquaresRecursive(n - 1); // Recursive case: return n^2 plus the sum of squares of (n-1)
     }
 
     /// <summary>
@@ -40,6 +44,19 @@ public static class Recursion
     public static void PermutationsChoose(List<string> results, string letters, int size, string word = "")
     {
         // TODO Start Problem 2
+        if (word.Length == size) // Base case: if the current word has reached the desired size
+        {
+            results.Add(word);
+            return;
+        }
+
+        foreach (char c in letters)
+        {
+            if (!word.Contains(c)) // Check if the letter is already in the current word
+            {
+                PermutationsChoose(results, letters, size, word + c); // Recursive call with the current letter added to the word
+            }
+        }
     }
 
     /// <summary>
@@ -86,20 +103,29 @@ public static class Recursion
     /// </summary>
     public static decimal CountWaysToClimb(int s, Dictionary<int, decimal>? remember = null)
     {
+        if (remember == null)
+        {
+            remember = new Dictionary<int, decimal>(); // Initialize the dictionary if it is null
+        }
+
         // Base Cases
         if (s == 0)
-            return 0;
+            return 0; // If there are no stairs, there are no ways to climb
         if (s == 1)
-            return 1;
+            return 1; // If there is one stair, there is only one way to climb
         if (s == 2)
-            return 2;
+            return 2; // If there are two stairs, there are two ways to climb (1+1 or 2)
         if (s == 3)
-            return 4;
+            return 4; // If there are three stairs, there are four ways to climb (1+1+1, 1+2, 2+1, or 3)
 
         // TODO Start Problem 3
 
-        // Solve using recursion
-        decimal ways = CountWaysToClimb(s - 1) + CountWaysToClimb(s - 2) + CountWaysToClimb(s - 3);
+        if (remember.ContainsKey(s))
+            return remember[s]; // Return the stored value if it has already been calculated
+
+        // Solve using recursion    
+        decimal ways = CountWaysToClimb(s - 1, remember) + CountWaysToClimb(s - 2, remember) + CountWaysToClimb(s - 3, remember); //
+        remember[s] = ways; // Store the calculated value in the dictionary for future reference
         return ways;
     }
 
@@ -119,7 +145,18 @@ public static class Recursion
     public static void WildcardBinary(string pattern, List<string> results)
     {
         // TODO Start Problem 4
-    }
+        if (!pattern.Contains("*")) // Base case: if there are no wildcards left in the pattern
+        {
+            results.Add(pattern); // Add the completed binary string to the results
+            return;
+        }
+
+        int i = pattern.IndexOf('*'); // Find the index of the first wildcard in the pattern 
+
+        WildcardBinary(pattern[..i] + "0" + pattern[(i + 1)..], results); // Recursive call replacing the wildcard with '0'
+        WildcardBinary(pattern[..i] + "1" + pattern[(i + 1)..], results); // Recursive call replacing the wildcard with '1'
+
+       }
 
     /// <summary>
     /// Use recursion to insert all paths that start at (0,0) and end at the
@@ -132,6 +169,30 @@ public static class Recursion
         if (currPath == null) {
             currPath = new List<ValueTuple<int, int>>();
         }
+        
+        currPath.Add((x, y)); // Add the current position to the path
+
+        if (maze.IsEnd(x, y)) // If the current position is the end of the maze
+        {
+            results.Add(currPath.AsString());
+        }
+
+          else
+        {
+            if (maze.IsValidMove(currPath, x + 1, y))
+                SolveMaze(results, maze, x + 1, y, currPath); // Recursive call to move right
+
+            if (maze.IsValidMove(currPath, x, y + 1))
+                SolveMaze(results, maze, x, y + 1, currPath); // Recursive call to move down
+
+            if (maze.IsValidMove(currPath, x - 1, y))
+                SolveMaze(results, maze, x - 1, y, currPath); // Recursive call to move left
+
+            if (maze.IsValidMove(currPath, x, y - 1))
+                SolveMaze(results, maze, x, y - 1, currPath); // Recursive call to move up
+        }
+
+        currPath.RemoveAt(currPath.Count - 1); // Backtrack: remove the last position from the path
         
         // currPath.Add((1,2)); // Use this syntax to add to the current path
 
