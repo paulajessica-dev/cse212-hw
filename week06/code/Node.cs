@@ -13,6 +13,9 @@ public class Node
     {
         // TODO Start Problem 1
 
+        if (value == Data)
+            return; // Value already exists, do not insert duplicates
+
         if (value < Data)
         {
             // Insert to the left
@@ -34,12 +37,22 @@ public class Node
     public bool Contains(int value)
     {
         // TODO Start Problem 2
-        return false;
+        if (value == Data) // Found the value
+            return true;
+        else if (value < Data)
+            return Left?.Contains(value) ?? false; // If Left is null, return false; otherwise, call Contains on Left
+        else
+            return Right?.Contains(value) ?? false; // If Right is null, return false; otherwise, call Contains on Right
     }
 
     public int GetHeight()
     {
         // TODO Start Problem 4
-        return 0; // Replace this line with the correct return statement(s)
+        if (this == null)
+            return -1; // Base case: if the node is null, height is -1
+
+        int leftHeight = Left?.GetHeight() ?? 0; // If Left is null, height is 0; otherwise, call GetHeight on Left
+        int rightHeight = Right?.GetHeight() ?? 0; // If Right is null, height is 0; otherwise, call GetHeight on Right
+        return Math.Max(leftHeight, rightHeight) + 1;
     }
 }
